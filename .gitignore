@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# DWD pilot source archives are large; keep only their checksums/manifests in Git.
+data/raw/dwd/archives/
+data/processed/dwd/*.parquet
+models/dwd_baseline/
