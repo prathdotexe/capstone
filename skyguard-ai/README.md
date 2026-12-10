@@ -18,11 +18,12 @@ The pilot covers DWD 10-minute air-temperature observations from 2020-01-01 thro
 | 00073 | Aldersbach-Kramersepp |
 | 00091 | Alsfeld-Eifa |
 
-The archive ZIPs are intentionally not committed. Download/validate them with the previously prepared `download_dwd_pilot_archives.py` script, or place the three validated archives in `skyguard-ai/data/raw/dwd/archives/` using the exact DWD filenames.
+The archive ZIPs are intentionally not committed. The downloader uses retries, HTTP Range resume where supported, ZIP integrity checks, and a SHA-256 manifest.
 
 From the repository root:
 
 ```bash
+python skyguard-ai/scripts/download_dwd_pilot_archives.py
 python skyguard-ai/scripts/parse_dwd_pilot_data.py
 python skyguard-ai/scripts/train_dwd_baseline.py
 python skyguard-ai/scripts/analyze_dwd_priority_events.py
