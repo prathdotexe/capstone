@@ -1,9 +1,6 @@
 """Tests for DWD archive parsing and causal pilot features."""
 from __future__ import annotations
 
-import io
-import zipfile
-
 import numpy as np
 import pandas as pd
 
