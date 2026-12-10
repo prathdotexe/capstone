@@ -115,11 +115,12 @@ def main() -> int:
                 n_estimators=N_ESTIMATORS,
                 contamination=args.contamination,
                 random_state=RANDOM_STATE,
-                n_jobs=-1,
+                n_jobs=1,
             )),
         ])
         pipeline.fit(train[active_features])
 
+        test_predictions = pipeline.predict(test[active_features])
         for subset, label in ((train, "train"), (test, "test")):
             part = subset.copy()
             part["anomaly_score"] = -pipeline.decision_function(part[active_features])
@@ -149,10 +150,9 @@ def main() -> int:
             "train_end_timestamp": str(train["timestamp"].max()),
             "test_start_timestamp": str(test["timestamp"].min()),
             "test_end_timestamp": str(test["timestamp"].max()),
-            "test_anomaly_candidates": int(test["model_prediction"].eq(-1).sum())
-                if "model_prediction" in test else int(pipeline.predict(test[active_features]).tolist().count(-1)),
+            "test_anomaly_candidates": int(np.sum(test_predictions == -1)),
             "test_anomaly_candidate_pct": round(
-                float(np.mean(pipeline.predict(test[active_features]) == -1) * 100), 4
+                float(np.mean(test_predictions == -1) * 100), 4
             ),
             "features_used": ",".join(active_features),
             "model_file": str(model_path.relative_to(ROOT)),
