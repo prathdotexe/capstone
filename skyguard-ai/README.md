@@ -26,6 +26,7 @@ From the repository root:
 python skyguard-ai/scripts/parse_dwd_pilot_data.py
 python skyguard-ai/scripts/train_dwd_baseline.py
 python skyguard-ai/scripts/analyze_dwd_priority_events.py
+streamlit run skyguard-ai/src/skyguard/app/dwd_dashboard.py
 ```
 
 The final command produces timestamp-level cross-station metrics, event summaries, and a Markdown report for the three previously reviewed two-hour windows. It compares exact timestamps only and does not interpolate missing station readings.
