@@ -47,3 +47,17 @@ def test_dwd_features_are_causal() -> None:
     changed.loc[15:, "temperature_c"] = 9999.0
     altered = add_causal_features(changed)
     pd.testing.assert_frame_equal(base.iloc[:15], altered.iloc[:15])
+
+
+def test_step_change_is_masked_after_a_timestamp_gap() -> None:
+    frame = pd.DataFrame({
+        "timestamp": pd.to_datetime([
+            "2024-01-01 00:00", "2024-01-01 00:10", "2024-01-01 00:40",
+        ]),
+        "temperature_c": [10.0, 11.0, 30.0],
+        "humidity_pct": [50.0, 51.0, 80.0],
+    })
+    features = add_causal_features(frame)
+    assert features["temperature_change_10m"].iloc[1] == 1.0
+    assert pd.isna(features["temperature_change_10m"].iloc[2])
+    assert bool(features["flag_time_gap"].iloc[2])
