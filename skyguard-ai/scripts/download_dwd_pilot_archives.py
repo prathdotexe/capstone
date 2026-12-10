@@ -20,7 +20,7 @@ BASE_URL = (
     "https://opendata.dwd.de/climate_environment/CDC/observations_germany/"
     "climate/10_minutes/air_temperature/historical/"
 )
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ARCHIVE_DIR = PROJECT_ROOT / "data" / "raw" / "dwd" / "archives"
 REPORT_DIR = PROJECT_ROOT / "reports" / "data_quality"
 PILOT_STATIONS = {
