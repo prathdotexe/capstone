@@ -1,0 +1,19 @@
+events:
+  # These are previously reviewed candidate windows from the DWD pilot analysis.
+  # Each window spans 13 ten-minute reports (2 hours), centred on the supplied anchor.
+  # They are investigation windows, not ground-truth fault intervals.
+  - event_id: EVENT_A
+    anchor: "2024-08-13 19:50:00"
+    start: "2024-08-13 18:50:00"
+    end: "2024-08-13 20:50:00"
+    provenance: "Previously selected priority-event review window"
+  - event_id: EVENT_B
+    anchor: "2025-07-02 17:00:00"
+    start: "2025-07-02 16:00:00"
+    end: "2025-07-02 18:00:00"
+    provenance: "Previously selected priority-event review window"
+  - event_id: EVENT_C
+    anchor: "2025-03-19 17:30:00"
+    start: "2025-03-19 16:30:00"
+    end: "2025-03-19 18:30:00"
+    provenance: "Previously selected priority-event review window"

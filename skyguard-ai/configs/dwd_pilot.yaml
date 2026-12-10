@@ -1,0 +1,38 @@
+dataset:
+  name: dwd_pilot
+  source: Deutscher Wetterdienst Climate Data Center
+  product: 10-minute air temperature historical observations
+  period_start: "2020-01-01"
+  period_end: "2025-12-31"
+  cadence_minutes: 10
+  timestamp_timezone: "UTC"
+  sentinel_values: [-999, -999.0]
+  stations:
+    "00044": "Groessenkneten"
+    "00073": "Aldersbach-Kramersepp"
+    "00091": "Alsfeld-Eifa"
+
+model:
+  name: isolation_forest
+  per_station: true
+  random_state: 42
+  n_estimators: 100
+  contamination: 0.01
+  chronological_test_fraction: 0.30
+  input_channels:
+    - temperature_c
+    - humidity_pct
+    - dew_point_c
+  excluded_channels:
+    pressure_hpa:
+      reason: "100% missing in the audited pilot archives"
+  feature_windows:
+    short_minutes: 60
+    long_minutes: 360
+  rolling_windows_are_causal: true
+
+interpretation:
+  anomaly_score: "Unsupervised ranking score; not a probability"
+  anomaly_candidate: "Candidate unusual observation requiring review"
+  source_quality_flag: "DWD QN value; not a fault label"
+  labelled_fault_metrics: false
