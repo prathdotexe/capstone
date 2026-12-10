@@ -29,11 +29,15 @@ N_ESTIMATORS = 100
 def add_causal_features(frame: pd.DataFrame) -> pd.DataFrame:
     """Build per-station trailing features; no centered or future-looking windows."""
     out = frame.sort_values("timestamp").copy().set_index("timestamp")
+    minutes_since_previous = (
+        out.index.to_series().diff().dt.total_seconds().div(60.0)
+    )
+    out["flag_time_gap"] = minutes_since_previous.notna() & minutes_since_previous.ne(10.0)
     for channel in ("temperature", "humidity"):
-        source = f"{channel}_pct" if channel == "humidity" else "temperature_c"
-        if channel == "humidity":
-            source = "humidity_pct"
-        out[f"{channel}_change_10m"] = out[source].diff()
+        source = "humidity_pct" if channel == "humidity" else "temperature_c"
+        out[f"{channel}_change_10m"] = out[source].diff().where(
+            minutes_since_previous.eq(10.0)
+        )
         out[f"{channel}_rolling_mean_1h"] = out[source].rolling("1h", min_periods=3).mean()
         out[f"{channel}_rolling_std_1h"] = out[source].rolling("1h", min_periods=3).std()
         out[f"{channel}_rolling_mean_6h"] = out[source].rolling("6h", min_periods=6).mean()
