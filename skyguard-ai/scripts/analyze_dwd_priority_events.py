@@ -78,7 +78,10 @@ def analyze_event(data: pd.DataFrame, event: dict) -> tuple[pd.DataFrame, dict]:
             (metrics["anomalous_stations_at_timestamp"] >= 2).sum()
         ),
         "timestamps_with_all_stations_anomalous": int(
-            (metrics["anomalous_stations_at_timestamp"] == len(STATION_ORDER)).sum()
+            (
+                metrics["anomalous_stations_at_timestamp"]
+                == metrics["stations_observed_at_timestamp"]
+            ).sum()
         ),
         "maximum_simultaneous_anomalous_stations": int(
             metrics["anomalous_stations_at_timestamp"].max()
