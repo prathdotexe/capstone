@@ -1,8 +1,57 @@
 # SkyGuard AI — Python research pipeline
 
-Causal anomaly detection and attribution for automatic weather-station telemetry (temperature, pressure, humidity), benchmarked on the Jena Climate 2009–2016 archive.
+Causal anomaly detection and attribution for automatic weather-station telemetry.
 
-## Reproduce end-to-end
+This repository contains two distinct research tracks:
+- **Jena Climate benchmark:** the existing full detector/evaluation stack described below.
+- **DWD three-station pilot:** a reproducible ingestion, quality-audit, and per-station Isolation Forest baseline.
+
+Do not pool their metrics or data without an explicitly designed cross-dataset experiment.
+
+## DWD three-station pilot
+
+The pilot covers DWD 10-minute air-temperature observations from 2020-01-01 through 2025-12-31:
+
+| Station ID | Station |
+|---|---|
+| 00044 | Groessenkneten |
+| 00073 | Aldersbach-Kramersepp |
+| 00091 | Alsfeld-Eifa |
+
+The archive ZIPs are intentionally not committed. Download/validate them with the previously prepared `download_dwd_pilot_archives.py` script, or place the three validated archives in `skyguard-ai/data/raw/dwd/archives/` using the exact DWD filenames.
+
+From the repository root:
+
+```bash
+python skyguard-ai/scripts/parse_dwd_pilot_data.py
+python skyguard-ai/scripts/train_dwd_baseline.py
+```
+
+Optional paths and model settings:
+
+```bash
+python skyguard-ai/scripts/parse_dwd_pilot_data.py --archive-dir /path/to/archives
+python skyguard-ai/scripts/train_dwd_baseline.py --contamination 0.01 --test-fraction 0.30
+```
+
+Parser outputs:
+- `data/processed/dwd/dwd_pilot_observations.parquet`
+- `reports/data_quality/dwd_pilot_archive_manifest.csv`
+- `reports/data_quality/dwd_pilot_data_quality.csv`
+- `reports/data_quality/dwd_pilot_data_quality.txt`
+
+Baseline outputs:
+- `data/processed/dwd/dwd_pilot_anomaly_results.parquet`
+- `models/dwd_baseline/isolation_forest_<station_id>.joblib`
+- `reports/modeling/dwd/baseline_model_summary.csv/.txt`
+
+The previous local pilot audit recorded 946,944 observations (315,648 per station), no duplicate station/timestamp pairs, no invalid timestamps or end markers, and pressure missing in 100% of the selected archive rows. Temperature and humidity were over 99.3% present. The parser regenerates these statistics from the actual ZIPs; do not treat the historical numbers as a substitute for a fresh run.
+
+**Interpretation constraints:** DWD QN is a source quality flag, not a fault label. Missing readings are not automatically faults. Pressure is excluded from the baseline because it was entirely missing in the selected archives. Isolation Forest output is an unsupervised anomaly candidate, not a verified fault or calibrated fault probability. No labelled-fault precision/recall/accuracy is reported.
+
+Configuration: [configs/dwd_pilot.yaml](configs/dwd_pilot.yaml).
+
+## Jena Climate benchmark — reproduce end-to-end
 
 1. Create the environment and install dependencies:
 
@@ -12,7 +61,7 @@ Causal anomaly detection and attribution for automatic weather-station telemetry
    ./skyguard-ai/.venv/bin/pip install --no-deps -e skyguard-ai
    ```
 
-2. Run the pipeline in order:
+2. Run the Jena pipeline in order:
 
    ```bash
    ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/fetch_jena.py
@@ -39,9 +88,9 @@ Causal anomaly detection and attribution for automatic weather-station telemetry
    ./skyguard-ai/.venv/bin/ruff check skyguard-ai/src skyguard-ai/scripts skyguard-ai/tests
    ```
 
-## Current committed benchmark snapshot
+## Current committed Jena benchmark snapshot
 
-Source of truth: `reports/results.json` and the generated `reports/results.md`.
+Source of truth: `reports/results.json` and generated `reports/results.md`.
 
 - Dataset: Jena Climate 2009–2016 at 10-minute cadence.
 - Test period: 2016; 8,784.2 station-hours.
@@ -51,21 +100,16 @@ Source of truth: `reports/results.json` and the generated `reports/results.md`.
 - Full-system confirmed clean-incident rate: **0.46 per 1,000 station-hours**.
 - Fault-confidence Brier score: **0.0376**.
 
-Do not use the older 92.0% README headline as the full-system result. The committed evaluation JSON and generated Markdown report agree on 76.0% full-system event recall. The rules-only system reaches 90.7% on this benchmark, so the added components require careful interpretation through the ablation report.
+The older 92.0% README headline was stale. The full-system result is 76.0%, while rules-only reaches 90.7% at the stated budget.
 
 ## Architecture and evaluation safeguards
 
 - Strict causal scoring: a score at time `t` may use observations at or before `t` only.
-- Chronological train/validation/test splits with purge gaps.
-- Fit scalers and model parameters on training data only; calibrate thresholds on validation.
-- Keep anomaly score (0–1), fault confidence (0–1), and severity (Low/Medium/High) separate.
-- Keep raw data-quality flags and sidecars; do not silently discard replay, missing, sentinel, out-of-order, or imputed observations.
-- Evaluate event-level recall with zero point adjustment and a common false-alert budget.
-- Incident alerts are provisional and revisable; preserve revision history.
+- Chronological splits; preprocessing and scalers are fitted on training data only.
+- Keep anomaly score (0–1), fault confidence (0–1), and severity separate.
+- Preserve missing, sentinel, replay, out-of-order, and imputed data flags.
+- Evaluate events without point adjustment and compare methods at a common false-alert budget.
+- Alerts are provisional and revisable; preserve revision history.
 - CPU-friendly execution is a design requirement.
 
-See [AGENTS.md](AGENTS.md) for mandatory agent rules and [docs/DECISIONS.md](docs/DECISIONS.md) for recorded design choices.
-
-## Scope distinction: DWD pilot
-
-This committed pipeline and its model artifacts are for the Jena Climate benchmark. The separate DWD three-station pilot analyses (including the 946,944-row checkpoint and priority-event analysis) are not interchangeable with these Jena results. Keep their provenance separate until the DWD source data, scripts, configuration, and reproducible evaluation are included in this repository.
+See [AGENTS.md](AGENTS.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
