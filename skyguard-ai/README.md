@@ -25,7 +25,10 @@ From the repository root:
 ```bash
 python skyguard-ai/scripts/parse_dwd_pilot_data.py
 python skyguard-ai/scripts/train_dwd_baseline.py
+python skyguard-ai/scripts/analyze_dwd_priority_events.py
 ```
+
+The final command produces timestamp-level cross-station metrics, event summaries, and a Markdown report for the three previously reviewed two-hour windows. It compares exact timestamps only and does not interpolate missing station readings.
 
 Optional paths and model settings:
 
@@ -49,7 +52,7 @@ The previous local pilot audit recorded 946,944 observations (315,648 per statio
 
 **Interpretation constraints:** DWD QN is a source quality flag, not a fault label. Missing readings are not automatically faults. Pressure is excluded from the baseline because it was entirely missing in the selected archives. Isolation Forest output is an unsupervised anomaly candidate, not a verified fault or calibrated fault probability. No labelled-fault precision/recall/accuracy is reported.
 
-Configuration: [configs/dwd_pilot.yaml](configs/dwd_pilot.yaml).
+Configuration: [configs/dwd_pilot.yaml](configs/dwd_pilot.yaml) and [configs/dwd_priority_events.yaml](configs/dwd_priority_events.yaml).
 
 ## Jena Climate benchmark — reproduce end-to-end
 
