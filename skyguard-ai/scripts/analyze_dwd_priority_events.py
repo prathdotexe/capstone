@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INPUT = ROOT / "data/processed/dwd/dwd_pilot_anomaly_results.parquet"
-DEFAULT_EVENTS = ROOT / "configs/dwd_priority_events.yaml"
+DEFAULT_EVENTS = ROOT / "skyguard-ai/configs/dwd_priority_events.yaml"
 DEFAULT_OUTPUT = ROOT / "reports/modeling/dwd/priority_event_validation/pattern_analysis"
 STATION_ORDER = ["00044", "00073", "00091"]
 
