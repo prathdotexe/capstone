@@ -1,0 +1,123 @@
+dataset:
+  name: jena
+  url: "https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip"
+  raw_filename: "jena_climate_2009_2016.csv"
+  timestamp_column: "Date Time"
+  timestamp_format: "%d.%m.%Y %H:%M:%S"
+  timezone_offset_hours: 1 # fixed CET
+  cadence_minutes: 10
+
+splits:
+  train: ["2009-01-01", "2013-12-31"]
+  validation: ["2014-01-01", "2015-12-31"]
+  test: ["2016-01-01", "2017-01-01"]
+  fault_free_fit_year: 2012
+  purge_gap_steps: 144 # >= longest trailing window (24 hours)
+  exclude_windows:
+    - ["2011-06-06 12:00", "2011-06-06 16:00"]
+    - ["2013-11-22 06:00", "2013-11-24 06:00"]
+  exclude_margin_steps: 144
+
+features:
+  windows: [6, 36, 144]
+  max_interpolated_gap_steps: 3
+  persistence_windows: [12, 36]
+  slope_windows: [6, 36]
+  pressure_tendency_steps: 18 # 3 hours at 10-min cadence
+  variance_floor_multiplier: 1.0
+
+rules:
+  step_quantile: 0.999
+  persistence_steps:
+    temperature: 12
+    pressure: 12
+    humidity: 12
+  humidity_saturation_floor: 99.5
+
+seasonal:
+  day_window_days: 15
+  ar_lags: 3
+  offset_alpha: 0.05
+  scale_alpha: 0.02
+  band_z: 2.5
+
+iforest:
+  n_estimators: 200
+  contamination: auto
+  random_state: 42
+
+lstm:
+  hidden: 64
+  window: 36
+  train_stride: 3
+  epochs: 15
+  batch: 512
+  lr: 0.002
+  patience: 3
+  companion_dropout: 0.5
+  quantiles: [0.05, 0.50, 0.95]
+  seed: 42
+
+fusion:
+  weights:
+    seasonal: 0.35
+    iforest: 0.30
+    lstm: 0.35
+  weights_no_iforest:
+    seasonal: 0.50
+    lstm: 0.50
+  weights_no_lstm:
+    seasonal: 0.55
+    iforest: 0.45
+
+incident:
+  evidence_window_reports:
+    spike: 6
+    frozen: 12
+    drift: 36
+    gap: 6
+    replay: 6
+    unknown: 12
+  refractory_reports: 6
+  reversal_tolerance_scale: 1.5
+  companion_agreement_z: 1.0
+
+severity:
+  channel_importance:
+    pressure: 2
+    temperature: 2
+    humidity: 1
+  duration_thresholds_reports:
+    medium: 6
+    high: 18
+  deviation_scales:
+    medium: 4.0
+    high: 10.0
+
+budget:
+  headline_per_1000h: 0.5
+  false_alerts_per_1000h: [0.25, 0.5, 1.0]
+
+eval:
+  detection_window_reports: 6
+  localisation_ratio_threshold: 1.25
+  calibration_bins: 10
+
+injection:
+  seed: 42
+  spike_len: [1, 6]
+  spike_magnitudes:
+    temperature: [3.5, 6.0, 10.0]
+    pressure: [4.0, 8.0, 15.0]
+    humidity: [15.0, 25.0, 40.0]
+  frozen_len: [6, 144]
+  drift_hours: [3, 12]
+  drift_rates_per_hour:
+    temperature: [0.4, 0.8, 1.5]
+    pressure: [0.5, 1.0, 2.0]
+    humidity: [1.5, 3.0, 5.0]
+  gap_len: [4, 24]
+  replay_len: [6, 36]
+  events_per_type_val: 15
+  events_per_type_test: 15
+  min_separation_steps: 72

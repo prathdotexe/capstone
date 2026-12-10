@@ -1,0 +1,46 @@
+channels:
+  temperature:
+    column: "T (degC)"
+    unit: "degC"
+    physical_min: -60.0
+    physical_max: 60.0
+    resolution: 0.01
+    label: "Air temperature"
+  pressure:
+    column: "p (mbar)"
+    unit: "mbar"
+    physical_min: 800.0
+    physical_max: 1100.0
+    resolution: 0.01
+    label: "Station pressure"
+  humidity:
+    column: "rh (%)"
+    unit: "%"
+    physical_min: 0.0
+    physical_max: 100.0
+    resolution: 0.01
+    label: "Relative humidity"
+
+optional_crosscheck_columns:
+  dew_point: "Tdew (degC)"
+
+sentinels:
+  jena:
+    codes:
+      -9999: "missing"
+      -9999.0: "missing"
+    columns: "all"
+  dwd:
+    codes:
+      -999: "missing"
+      -999.0: "missing"
+    columns: "all"
+  oklahoma_mesonet:
+    codes:
+      -999: "bad_by_qa"
+      -996: "did_not_report"
+      -998: "sensor_not_installed"
+      -999.0: "bad_by_qa"
+      -996.0: "did_not_report"
+      -998.0: "sensor_not_installed"
+    columns: "all"

@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: skyguard
+Version: 0.1.0
+Summary: Causal real-time anomaly detection for AWS temperature, pressure, and humidity channels
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+
+# SkyGuard AI
+
+Causal, real-time anomaly detection for air temperature, station pressure, and relative humidity channels in Automatic Weather Stations (AWS), demonstrated on the 10-minute Jena Climate record (2009–2016).

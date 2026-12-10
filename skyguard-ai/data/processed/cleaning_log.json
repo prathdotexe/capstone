@@ -1,0 +1,78 @@
+[
+  {
+    "step": 1,
+    "name": "load_raw",
+    "timestamp_utc": "2026-12-09T18:31:43.290774+00:00",
+    "path": "/app/applet/skyguard-ai/data/raw/jena_climate_2009_2016.csv",
+    "rows": 420551
+  },
+  {
+    "step": 2,
+    "name": "parse_time",
+    "timestamp_utc": "2026-12-09T18:31:44.145376+00:00",
+    "tz": "Etc/GMT-1",
+    "min_ts": "2009-01-01T00:10:00+01:00",
+    "max_ts": "2017-01-01T00:00:00+01:00"
+  },
+  {
+    "step": 3,
+    "name": "replay_detection",
+    "timestamp_utc": "2026-12-09T18:31:44.653124+00:00",
+    "replay_rows": 327,
+    "ts_duplicate_rows": 327,
+    "out_of_order_rows": 325
+  },
+  {
+    "step": 4,
+    "name": "decode_sentinels",
+    "timestamp_utc": "2026-12-09T18:31:44.721215+00:00",
+    "sentinel_flagged_rows": 20,
+    "counts_by_column": {
+      "wv (m/s)": {
+        "missing": 18
+      },
+      "max. wv (m/s)": {
+        "missing": 20
+      }
+    }
+  },
+  {
+    "step": 5,
+    "name": "gaps_and_grid",
+    "timestamp_utc": "2026-12-09T18:31:45.381751+00:00",
+    "grid_rows": 420768,
+    "missing_rows": 544,
+    "imputed_rows": 4,
+    "unfilled_long_gap_rows": 540,
+    "segments": 541
+  },
+  {
+    "step": 6,
+    "name": "study_channels",
+    "timestamp_utc": "2026-12-09T18:31:45.381997+00:00",
+    "channels": [
+      "temperature",
+      "pressure",
+      "humidity"
+    ]
+  },
+  {
+    "step": 7,
+    "name": "splits",
+    "timestamp_utc": "2026-12-09T18:31:45.427703+00:00",
+    "split_counts": {
+      "train": 262943,
+      "validation": 105120,
+      "test": 52705
+    },
+    "excluded_from_fit_rows": 1466
+  },
+  {
+    "step": 8,
+    "name": "save_artifacts",
+    "timestamp_utc": "2026-12-09T18:31:45.814326+00:00",
+    "parquet": "/app/applet/skyguard-ai/data/processed/jena_clean.parquet",
+    "sidecar": "/app/applet/skyguard-ai/data/processed/cleaning_sidecar.json",
+    "robust_scales_path": "/app/applet/skyguard-ai/models/robust_scales.json"
+  }
+]

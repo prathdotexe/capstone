@@ -1,0 +1,10 @@
+{
+  "station": "DWD Jena (Sternwarte), Station ID 02444",
+  "cdc_base_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/",
+  "products": [
+    "air_temperature/historical",
+    "extreme_wind/historical"
+  ],
+  "sentinel": -999,
+  "note": "Optional out-of-distribution secondary test source per Spec Section 5. Core deliverables evaluate on Jena Climate 2009-2016."
+}

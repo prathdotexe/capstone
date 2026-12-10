@@ -1,0 +1,10 @@
+{
+  "dataset": "jena",
+  "source_url": "https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip",
+  "downloaded_at_utc": "2026-12-09T09:40:27.478919+00:00",
+  "csv_filename": "jena_climate_2009_2016.csv",
+  "csv_bytes": 43164220,
+  "csv_sha256": "9626d3964f7afb3fa94b6f3d3a0e92fe96e4a4477c31ed9875cc64d6717c129f",
+  "zip_bytes": 13568290,
+  "zip_sha256": "63d757501e92284a7de7cdbef0337f03b24e13ead7ac2b5b8c86a18d8e38ba5b"
+}

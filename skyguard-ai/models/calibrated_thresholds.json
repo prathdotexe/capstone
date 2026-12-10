@@ -1,0 +1,142 @@
+{
+  "rules_only": {
+    "0.25": {
+      "threshold": 0.9997482959893189,
+      "val_incidents": 4,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.229147571035747
+    },
+    "0.5": {
+      "threshold": 0.9995065919592045,
+      "val_incidents": 8,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.458295142071494
+    },
+    "1.0": {
+      "threshold": 0.9989627579660803,
+      "val_incidents": 17,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.9738771769019248
+    }
+  },
+  "rules_seasonal": {
+    "0.25": {
+      "threshold": 0.9997482960329092,
+      "val_incidents": 4,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.229147571035747
+    },
+    "0.5": {
+      "threshold": 0.9995065919535893,
+      "val_incidents": 8,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.458295142071494
+    },
+    "1.0": {
+      "threshold": 0.9989023319557079,
+      "val_incidents": 17,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.9738771769019248
+    }
+  },
+  "plus_iforest": {
+    "0.25": {
+      "threshold": 0.9997482960612416,
+      "val_incidents": 4,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.229147571035747
+    },
+    "0.5": {
+      "threshold": 0.9995065919994037,
+      "val_incidents": 8,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.458295142071494
+    },
+    "1.0": {
+      "threshold": 0.9989023319450165,
+      "val_incidents": 17,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.9738771769019248
+    }
+  },
+  "full_system": {
+    "0.25": {
+      "threshold": 0.9850647761312801,
+      "val_incidents": 4,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.229147571035747
+    },
+    "0.5": {
+      "threshold": 0.9847626461143342,
+      "val_incidents": 8,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.458295142071494
+    },
+    "1.0": {
+      "threshold": 0.9833728479562134,
+      "val_incidents": 17,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.9738771769019248
+    }
+  },
+  "no_cross_channel": {
+    "0.25": {
+      "threshold": 0.9849439241492153,
+      "val_incidents": 4,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.229147571035747
+    },
+    "0.5": {
+      "threshold": 0.9847022200931266,
+      "val_incidents": 8,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.458295142071494
+    },
+    "1.0": {
+      "threshold": 0.983554125977023,
+      "val_incidents": 17,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.9738771769019248
+    }
+  },
+  "no_baseline_freeze": {
+    "0.25": {
+      "threshold": 0.9850647761312801,
+      "val_incidents": 4,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.229147571035747
+    },
+    "0.5": {
+      "threshold": 0.9847626461143342,
+      "val_incidents": 8,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.458295142071494
+    },
+    "1.0": {
+      "threshold": 0.9833728479562134,
+      "val_incidents": 17,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.9738771769019248
+    }
+  },
+  "no_provisional_rev": {
+    "0.25": {
+      "threshold": 0.9850647761312801,
+      "val_incidents": 4,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.229147571035747
+    },
+    "0.5": {
+      "threshold": 0.9847626461143342,
+      "val_incidents": 8,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.458295142071494
+    },
+    "1.0": {
+      "threshold": 0.9833728479562134,
+      "val_incidents": 17,
+      "val_station_hours": 17456.0,
+      "val_rate_per_1000h": 0.9738771769019248
+    }
+  }
+}

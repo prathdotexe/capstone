@@ -1,0 +1,14 @@
+{
+  "seasonal": {
+    "median": 0.45160673409746727,
+    "mad_scale": 0.43932886176983943
+  },
+  "iforest": {
+    "median": -0.07556365693749525,
+    "mad_scale": 0.1
+  },
+  "lstm": {
+    "median": 0.0,
+    "mad_scale": 0.1
+  }
+}

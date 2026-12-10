@@ -1,0 +1,26 @@
+{
+  "temperature": {
+    "median": 9.3,
+    "mad_value": 5.940000000000001,
+    "value_scale": 8.806644000000002,
+    "mad_step": 0.10999999999999766,
+    "step_scale": 0.1630859999999965,
+    "resolution": 0.01
+  },
+  "pressure": {
+    "median": 989.295,
+    "mad_value": 5.5049999999999955,
+    "value_scale": 8.161712999999994,
+    "mad_step": 0.05999999999994543,
+    "step_scale": 0.08895599999991909,
+    "resolution": 0.01
+  },
+  "humidity": {
+    "median": 77.6,
+    "mad_value": 11.400000000000006,
+    "value_scale": 16.901640000000008,
+    "mad_step": 0.5,
+    "step_scale": 0.7413,
+    "resolution": 0.01
+  }
+}

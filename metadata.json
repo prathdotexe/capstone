@@ -1,0 +1,6 @@
+{
+  "name": "SkyGuard AI",
+  "description": "Causal real-time anomaly detection and honest evaluation portal for automatic weather station telemetry across temperature, pressure, and humidity channels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

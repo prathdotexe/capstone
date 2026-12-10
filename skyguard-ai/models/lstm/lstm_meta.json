@@ -1,0 +1,30 @@
+{
+  "norm_stats": {
+    "temperature": {
+      "mean": 9.655535253491196,
+      "std": 8.850936739815538
+    },
+    "pressure": {
+      "mean": 989.4057771706132,
+      "std": 8.735504292773944
+    },
+    "humidity": {
+      "mean": 74.30832081056467,
+      "std": 16.53096277989189
+    }
+  },
+  "resolutions": {
+    "temperature": 0.01,
+    "pressure": 0.01,
+    "humidity": 0.01
+  },
+  "window": 36,
+  "quantiles": [
+    0.05,
+    0.5,
+    0.95
+  ],
+  "cadence_minutes": 10.0,
+  "max_interp_steps": 3,
+  "hidden_dim": 64
+}
