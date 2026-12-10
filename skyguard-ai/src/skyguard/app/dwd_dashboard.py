@@ -7,7 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 DATA_PATH = ROOT / "data/processed/dwd/dwd_pilot_anomaly_results.parquet"
 QUALITY_PATH = ROOT / "reports/data_quality/dwd_pilot_data_quality.csv"
 EVENTS_PATH = ROOT / "reports/modeling/dwd/priority_event_validation/pattern_analysis/event_pattern_summary.csv"
