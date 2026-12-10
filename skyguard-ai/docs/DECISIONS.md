@@ -45,3 +45,11 @@
 
 10. **Raw data distribution**:
     - Do not commit the large DWD archive ZIPs or generated Parquet/model binaries. Keep archive acquisition reproducible through manifests and SHA-256 checksums.
+
+11. **DWD priority-window analysis**:
+    - Preserve the three previously reviewed windows as explicit configuration, not hidden code constants.
+    - Align station observations on exact timestamps only; never interpolate cross-station readings for corroboration.
+    - Treat simultaneous model flags as descriptive agreement, not independent physical confirmation.
+    - The priority-window output is a new run of the committed DWD baseline; previously reported local metrics are not assumed to reproduce exactly until the new pipeline is executed against the same archives.
+12. **Resource limits**:
+    - Fit DWD station models sequentially (`n_jobs=1`) to avoid high peak memory use on the 8 GB M1 development machine.
