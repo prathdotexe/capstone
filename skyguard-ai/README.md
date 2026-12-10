@@ -1,60 +1,71 @@
-# SkyGuard AI
+# SkyGuard AI — Python research pipeline
 
-Causal, real-time anomaly detection and attribution for automatic weather station (AWS) telemetry (`temperature`, `pressure`, `humidity`), demonstrated on the 10-minute Jena Climate 2009–2016 archive.
+Causal anomaly detection and attribution for automatic weather-station telemetry (temperature, pressure, humidity), benchmarked on the Jena Climate 2009–2016 archive.
 
-## Quick Setup & Reproduce End-to-End
+## Reproduce end-to-end
 
-1. Create environment & install pinned dependencies:
+1. Create the environment and install dependencies:
+
    ```bash
    python3 -m venv skyguard-ai/.venv
    ./skyguard-ai/.venv/bin/pip install --extra-index-url https://download.pytorch.org/whl/cpu -r skyguard-ai/requirements.txt
    ./skyguard-ai/.venv/bin/pip install --no-deps -e skyguard-ai
    ```
-2. Exact execution order:
+
+2. Run the pipeline in order:
+
    ```bash
-   # Data download, profile, 8-step preprocessing, and causal batch features
    ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/fetch_jena.py
    ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/build_dataset.py
-
-   # Seeded non-overlapping fault & matched weather-control injection logs
    ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/inject_faults.py
-
-   # Fit scalers, seasonal AR(3), Isolation Forest, and quantile companion-dropout LSTMs on train only
    OMP_NUM_THREADS=1 ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/train_all.py
-
-   # Pre-score LSTM causal bands
    OMP_NUM_THREADS=1 ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/score_lstm.py
-
-   # Calibration (validation), frozen 2016 test evaluation (7 ablations x 3 budgets), and report figures
    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/run_eval.py --stage calibrate
    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/run_eval.py --stage ablations
    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/run_eval.py --stage final
    ./skyguard-ai/.venv/bin/python skyguard-ai/scripts/make_report.py
    ```
-3. Launch interactive Streamlit replay dashboard:
+
+3. Launch the replay dashboard:
+
    ```bash
    OMP_NUM_THREADS=1 ./skyguard-ai/.venv/bin/streamlit run skyguard-ai/src/skyguard/app/main.py
    ```
-4. Verify tests and static checks:
+
+4. Run verification:
+
    ```bash
    OMP_NUM_THREADS=1 ./skyguard-ai/.venv/bin/pytest skyguard-ai/tests -v
    ./skyguard-ai/.venv/bin/ruff check skyguard-ai/src skyguard-ai/scripts skyguard-ai/tests
    ```
 
-## Architecture & Guarantees
+## Current committed benchmark snapshot
 
-- **Strict Causality**: Trailing windows only (`compute_features_batch` proven identical to `StreamingFeatureExtractor`; future-noise-replacement invariance test passes).
-- **Split Purge & Natural Episode Exclusion**: 24-hour (`144`-step) purge gaps at train/validation/test boundaries. Historical real anomalies (`2011-06-06` pressure drop, `2013-11-22..24` RH=100% saturation plateau) excluded from all training fits and evaluated separately.
-- **Separated Signals**: `anomaly_score` (validation ECDF quantile), `fault_confidence` (logistic model trained on validation faults vs. matched controls; test Brier score `0.0404`), and `severity` (`Low`/`Medium`/`High` rule table) are computed and reported independently.
-- **Honest Non-Point-Adjusted Evaluation**: At a calibrated false-alert budget of `0.5 / 1,000 station-hours`, Full System achieves **92.0%** event recall (`69/75`) vs. Rules-Only **90.7%** (`68/75`), **100.0%** control retention, **100.0%** channel localisation, and cuts confirmed test clean false alerts from `0.68` down to `0.34 / 1,000h`.
+Source of truth: `reports/results.json` and the generated `reports/results.md`.
 
-## Known Limits (Spec Section 5.4)
+- Dataset: Jena Climate 2009–2016 at 10-minute cadence.
+- Test period: 2016; 8,784.2 station-hours.
+- Headline budget: 0.5 incidents per 1,000 station-hours, calibrated on validation.
+- Rules-only event recall: **90.7% (68/75)**.
+- Full-system event recall: **76.0% (57/75)**.
+- Full-system confirmed clean-incident rate: **0.46 per 1,000 station-hours**.
+- Fault-confidence Brier score: **0.0376**.
 
-- Single-station univariate + 3-channel cross-context benchmark (no adjacent reference stations unless DWD optional station is added).
-- Subtle gradual drifts below 0.4–0.5 °C/h over short durations remain challenging within strict `<= 0.5 / 1,000h` false-alert budgets (`73.3%` drift recall).
-- Fixed 10-minute cadence assumption aligned to the Jena archive.
+Do not use the older 92.0% README headline as the full-system result. The committed evaluation JSON and generated Markdown report agree on 76.0% full-system event recall. The rules-only system reaches 90.7% on this benchmark, so the added components require careful interpretation through the ablation report.
 
-## 15-Minute Demo & Backup Plan
+## Architecture and evaluation safeguards
 
-- Record a 3-minute screen capture of the Streamlit live replay stepping through the `2011-06-06 pressure fault`, `2013-11-22 RH=100% plateau`, and `Inject Live Test Fault` controls beforehand as backup.
-- Web portal summary + verified benchmark figures are served directly on port `3000` (`npm run dev` / `npm run build`).
+- Strict causal scoring: a score at time `t` may use observations at or before `t` only.
+- Chronological train/validation/test splits with purge gaps.
+- Fit scalers and model parameters on training data only; calibrate thresholds on validation.
+- Keep anomaly score (0–1), fault confidence (0–1), and severity (Low/Medium/High) separate.
+- Keep raw data-quality flags and sidecars; do not silently discard replay, missing, sentinel, out-of-order, or imputed observations.
+- Evaluate event-level recall with zero point adjustment and a common false-alert budget.
+- Incident alerts are provisional and revisable; preserve revision history.
+- CPU-friendly execution is a design requirement.
+
+See [AGENTS.md](AGENTS.md) for mandatory agent rules and [docs/DECISIONS.md](docs/DECISIONS.md) for recorded design choices.
+
+## Scope distinction: DWD pilot
+
+This committed pipeline and its model artifacts are for the Jena Climate benchmark. The separate DWD three-station pilot analyses (including the 946,944-row checkpoint and priority-event analysis) are not interchangeable with these Jena results. Keep their provenance separate until the DWD source data, scripts, configuration, and reproducible evaluation are included in this repository.
