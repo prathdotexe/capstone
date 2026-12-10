@@ -30,7 +30,7 @@ python skyguard-ai/scripts/analyze_dwd_priority_events.py
 streamlit run skyguard-ai/src/skyguard/app/dwd_dashboard.py
 ```
 
-The final command produces timestamp-level cross-station metrics, event summaries, and a Markdown report for the three previously reviewed two-hour windows. It compares exact timestamps only and does not interpolate missing station readings.
+The `analyze_dwd_priority_events.py` command produces timestamp-level cross-station metrics, event summaries, and a Markdown report for the three previously reviewed two-hour windows. It compares exact timestamps only and does not interpolate missing station readings. The final command launches the local DWD dashboard.
 
 Optional paths and model settings:
 
