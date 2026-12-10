@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 
 const SKYGUARD_REPORT_FILES = new Set([
   'results.json',
@@ -12,7 +12,7 @@ const SKYGUARD_REPORT_FILES = new Set([
   'fig4_reliability_curve.png',
 ]);
 
-function skyguardReportArtifacts() {
+function skyguardReportArtifacts(): Plugin {
   const reportRoot = path.resolve(__dirname, 'skyguard-ai/reports');
   const figureRoot = path.join(reportRoot, 'figures');
 
