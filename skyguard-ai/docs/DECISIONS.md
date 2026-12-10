@@ -3,25 +3,45 @@
 ## Step 0 Defaults & Prompt-vs-Spec Resolutions
 
 1. **Repository root inside workspace (`skyguard-ai/`)**:
-   - The workspace contains pre-existing Node/Vite applet files at `/app/applet`. All SkyGuard AI Python code, configs, data, models, reports, and tests live inside `/app/applet/skyguard-ai/` matching Spec Section 15 exactly.
+   - The workspace contains pre-existing Node/Vite applet files. All SkyGuard AI Python code, configs, data, models, reports, and tests live inside `skyguard-ai/`.
 
 2. **Python virtual environment & dependency bootstrapping**:
-   - System `python3` (`3.11.2`) lacked `pip` and `ensurepip`. Created `skyguard-ai/.venv` with `--without-pip`, bootstrapped `pip 26.3` via `get-pip.py`, and installed CPU-only PyTorch (`torch==2.15.0+cpu`) plus the spec dependencies.
-   - Added `matplotlib==3.11.2` (justified addition beyond Section 14's optional list) alongside `plotly==7.2.0` so `scripts/make_report.py` reliably renders static PNG figures on headless Linux without needing headless Chrome/Kaleido, while Plotly generates interactive HTML/dashboard charts.
-   - Added `ruff==0.17.6` and `nbformat==5.11.1` for linting (Spec Section 0.10) and generating/executing `notebooks/01_profile.ipynb`.
+   - CPU-only PyTorch is used for the Jena research pipeline.
+   - Matplotlib is used for static report figures; Plotly for interactive charts.
+   - Ruff and pytest are part of the verification workflow.
 
-3. **Prompt vs. Spec on Clean Training Subset (`fault_free_fit_year: 2012` vs. `2009–2013`)**:
-   - Fit robust scales (`1.4826 * MAD`), feature scalers, and per-channel LSTMs on `fault_free_fit_year: 2012` (confirmed fault-free).
-   - Fit the seasonal median table and Isolation Forest on `train` (`2009–2013`) strictly excluding `exclude_windows` with a purge margin (`purge_gap_steps = 144` steps = 24 hours around each window and at split boundaries).
-   - Natural episodes (`2011-06-06` pressure fault and `2013-11-22` 100% RH plateau) are excluded from every fit and evaluated in a separate natural-episodes report.
+3. **Jena chronological training design**:
+   - Fit robust scales, scalers, and model parameters on training data only.
+   - Preserve chronological splits and purge gaps.
+   - Natural episodes are evaluated separately from injected fault scenarios.
 
-4. **Incident Refractory Period & Continuous Rule Budget Calibration**:
-   - Added `refractory_reports: 6` (60 minutes) to `configs/default.yaml` to merge consecutive threshold exceedances into one incident per Spec/Prompt Req #5.
-   - Because hard binary rules cannot smoothly sweep a false-alert budget, Detector 1 outputs a continuous normalized exceedance ratio alongside discrete rule names, enabling `calibrate_threshold` to align Rules-only and every ML ablation to the exact same false-alert rate on fault-free validation data.
+4. **Incident and score semantics**:
+   - Keep anomaly score, fault confidence, and severity distinct.
+   - Alerts remain provisional and revisable; revisions are append-only.
+   - Evaluate event-level recall with no point adjustment at a common false-alert budget.
 
-5. **LSTM Uncertainty & Companion Masking**:
-   - Per-channel causal LSTMs predict 3 quantiles (`0.05`, `0.50`, `0.95`) trained with pinball loss (`L1` quantile loss) and random companion-channel dropout (`p = 0.5` during training, zeroed companion values + companion availability mask indicators) so one model per channel supports both full-context scoring and companion-withheld localisation.
-   - Adjusted starting `lstm` hyperparameters on 2-vCPU hardware (within Spec Section 9's 36–72 input window and Section 17's "starting points" rule): `window=36`, `train_stride=3`, `batch=512`, `lr=0.002`, `epochs=15`, `patience=3`. Scoring evaluates every 10-minute step.
+5. **Jena Climate data source**:
+   - Verified TensorFlow-hosted Jena Climate archive; 420,551 rows at 10-minute cadence.
 
-6. **Jena Climate Data Source**:
-   - Verified `https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip` returns `HTTP/2 200` and contains `jena_climate_2009_2016.csv` (420,551 rows, verified 2 decimal places = 0.01 resolution).
+## DWD Pilot — Added 2026-12-10
+
+6. **Independent dataset track**:
+   - DWD pilot data is a separate 2020–2025 three-station dataset. It must not be concatenated with Jena Climate or share its fitted scalers, models, thresholds, or benchmark metrics.
+
+7. **Station identity and time**:
+   - Preserve DWD station identifiers as five-character strings: 00044, 00073, and 00091.
+   - Parse the DWD `MESS_DATUM` field as `YYYYMMDDHHMM`. Retain the source timestamp as supplied (naive UTC representation); timezone conversion must be explicitly documented if introduced.
+
+8. **Missingness and source quality**:
+   - Convert DWD `-999` sentinels to missing values and retain per-variable missingness flags.
+   - Preserve source QN and EOR validity. QN is not a fault label.
+   - The pilot archive audit showed pressure missing in 100% of rows. Exclude pressure from the baseline model rather than imputing an unavailable sensor.
+
+9. **DWD baseline model**:
+   - Fit one Isolation Forest per station to avoid mixing regional climate regimes.
+   - Use a chronological 70/30 train/test split; fit imputation and scaling on the training segment only.
+   - All temporal features are trailing/causal. Contamination is a model parameter, not an estimate of true fault prevalence.
+   - With no independently labelled faults, report candidate counts and score distributions only; do not report supervised accuracy, precision, recall, or F1.
+
+10. **Raw data distribution**:
+    - Do not commit the large DWD archive ZIPs or generated Parquet/model binaries. Keep archive acquisition reproducible through manifests and SHA-256 checksums.
